@@ -5,7 +5,8 @@ equation of state, and displays the fitted graph and crystal structure.
 
 ## Run from source on Windows
 
-1. Install Python 3 with Tkinter support and install GULP separately.
+1. Install Python 3 with Tkinter support, GULP, and Gnuplot separately. Gnuplot
+   must be available on `PATH` to export graphs as PNG images.
 2. Edit `settings.txt` and set `GULP_PATH` to that computer's `gulp.exe` path. If
    `settings.txt` is missing, copy `settings.example.txt` to `settings.txt`.
 3. Run `setup.bat` once to create the local `.venv` and install Python packages.
@@ -33,7 +34,8 @@ start.bat                Starts the source app without a terminal window
 ```
 
 GULP is not bundled. Use a licensed GULP installation and point `settings.txt`
-to its executable. `settings.txt` is local machine configuration and is
+to its executable. Graph PNG export also requires Gnuplot to be installed and
+available on `PATH`. `settings.txt` is local machine configuration and is
 excluded from version control; `settings.example.txt` is the safe template.
 
 ## Build for Windows

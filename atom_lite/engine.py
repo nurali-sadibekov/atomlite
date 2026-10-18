@@ -106,6 +106,59 @@ def render_plot(template_path, data_path):
         raise ValueError("The result file has no numeric points to graph.")
     return settings, points
 
+def export_plot_png(settings, points, evaluate, output_path):
+    """Export the active plot using gnuplot's default terminal and graph styling."""
+    gnuplot = shutil.which("gnuplot") or shutil.which("gnuplot.exe")
+    if not gnuplot:
+        raise FileNotFoundError(
+            "Gnuplot was not found on PATH. Install Gnuplot to export graph images."
+        )
+
+    def quote(value):
+        value = str(value).replace("\\", "\\\\").replace('"', '\\"')
+        value = value.replace("\r", " ").replace("\n", " ")
+        return f'"{value}"'
+
+    x_values = [x for x, _y in points]
+    xmin, xmax = min(x_values), max(x_values)
+    if xmin == xmax:
+        xmin, xmax = xmin - 0.5, xmax + 0.5
+    fit_points = [
+        (xmin + index * (xmax - xmin) / 100, evaluate(xmin + index * (xmax - xmin) / 100))
+        for index in range(101)
+    ]
+    output = os.path.abspath(output_path).replace("\\", "/")
+    lines = [
+        "set terminal pngcairo enhanced size 900,520",
+        f"set output {quote(output)}",
+        f"set title {quote(settings['title'])}",
+        f"set xlabel {quote(settings['xlabel'])}",
+        f"set ylabel {quote(settings['ylabel'])}",
+    ]
+    if settings["grid"]:
+        lines.append("set grid")
+    lines.extend(("$Data << EOD",))
+    lines.extend(f"{x:.17g} {y:.17g}" for x, y in points)
+    lines.extend(("EOD", "$Fit << EOD"))
+    lines.extend(f"{x:.17g} {y:.17g}" for x, y in fit_points)
+    lines.extend((
+        "EOD",
+        "unset key",
+        'plot $Data using 1:2 with points pointtype 7 pointsize 1.3 '
+        'linecolor rgb "black" title "Data", '
+        '$Fit using 1:2 with lines linecolor rgb "blue" title "Fit"',
+        "unset output",
+        "",
+    ))
+    result = subprocess.run(
+        [gnuplot], input="\n".join(lines), text=True, capture_output=True, check=False,
+    )
+    if result.returncode:
+        detail = result.stderr.strip() or result.stdout.strip()
+        raise RuntimeError(f"Gnuplot could not export the graph: {detail}")
+    if not os.path.isfile(output_path) or os.path.getsize(output_path) == 0:
+        raise RuntimeError("Gnuplot finished without creating the PNG image.")
+
 def polynomial_fit(points, degree):
     """Fit an order-N polynomial using scaled normal equations."""
     if len(points) < degree + 1:

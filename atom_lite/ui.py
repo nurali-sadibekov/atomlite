@@ -4,11 +4,12 @@ import math
 import logging
 import os
 import re
+import shutil
 import sys
 import threading
 import tkinter as tk
 import tkinter.font as tkfont
-from tkinter import messagebox
+from tkinter import filedialog, messagebox
 
 try:
     import customtkinter as ctk
@@ -22,7 +23,7 @@ from .config import (
 )
 from .engine import (
     _format_graph_math, centered_lattice_values, fit_model, generate_results,
-    get_template_initial_values, lattice_values, render_plot,
+    export_plot_png, get_template_initial_values, lattice_values, render_plot,
 )
 
 BASE_DIR = APP_ROOT
@@ -169,8 +170,17 @@ class GulpChatApp:
         self.plot_frame.columnconfigure(0, weight=1)
         self.plot_frame.columnconfigure(1, weight=0, minsize=300)
         self.plot_frame.rowconfigure(0, weight=1)
-        self.graph = tk.Canvas(self.plot_frame, bg="white", highlightthickness=0, bd=0)
-        self.graph.grid(row=0, column=0, sticky="nsew", padx=(10, 5), pady=10)
+        self.graph_section = ctk.CTkFrame(self.plot_frame, fg_color="#ffffff")
+        self.graph_section.grid(row=0, column=0, sticky="nsew", padx=(10, 5), pady=10)
+        self.graph_section.columnconfigure(0, weight=1)
+        self.graph_section.rowconfigure(0, weight=1)
+        self.graph = tk.Canvas(self.graph_section, bg="white", highlightthickness=0, bd=0)
+        self.graph.grid(row=0, column=0, sticky="nsew")
+        self.export_button = ctk.CTkButton(
+            self.graph_section, text="Export graph PNG", command=self.export_graph,
+            state="disabled",
+        )
+        self.export_button.grid(row=1, column=0, sticky="e", pady=(8, 0))
         self.plot_sidebar = ctk.CTkFrame(self.plot_frame, width=300, fg_color="#ffffff")
         self.plot_sidebar.grid(row=0, column=1, sticky="nsew", padx=(5, 10), pady=10)
         self.plot_sidebar.grid_propagate(False)
@@ -613,6 +623,7 @@ class GulpChatApp:
         bulk_modulus = self.bulk_modulus_gpa(self.selected_model, parameters, points)
         self.latest_plot = (settings, points, evaluate, equation, bulk_modulus)
         self.draw_graph(settings, points, evaluate, equation, bulk_modulus)
+        self.export_button.configure(state="normal")
         self.structure_element = element
         cif_path = SNAPSHOT_DIR / f"{element.lower()}o.cif"
         got_path = OUTPUT_DIR / f"{element.lower()}o.got"
@@ -737,6 +748,33 @@ class GulpChatApp:
     def redraw_graph(self):
         if self.latest_plot:
             self.draw_graph(*self.latest_plot)
+
+    def export_graph(self):
+        if not self.latest_plot:
+            return
+        if not (shutil.which("gnuplot") or shutil.which("gnuplot.exe")):
+            messagebox.showerror(
+                "Gnuplot not found",
+                "Install Gnuplot and add it to PATH to export graph images.",
+                parent=self.root,
+            )
+            return
+        output_path = filedialog.asksaveasfilename(
+            parent=self.root,
+            title="Export graph",
+            defaultextension=".png",
+            filetypes=(("PNG image", "*.png"),),
+        )
+        if not output_path:
+            return
+        settings, points, evaluate, _equation, _bulk_modulus = self.latest_plot
+        try:
+            export_plot_png(settings, points, evaluate, output_path)
+        except (OSError, RuntimeError) as exc:
+            logging.exception("Graph export failed")
+            messagebox.showerror("Graph export failed", str(exc), parent=self.root)
+            return
+        self.status.set(f"Graph exported to {output_path}")
 
     def failed(self, message):
         self._stop_progress()
