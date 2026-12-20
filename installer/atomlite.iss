@@ -3,6 +3,7 @@
 #define AppPublisher "AtomLite"
 
 [Setup]
+SourceDir=..
 AppId={{B584CCCB-7A25-4F06-A7AF-8C775394E26A}
 AppName={#AppName}
 AppVersion={#AppVersion}
@@ -12,7 +13,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=dist
-OutputBaseFilename=AtomLite-Setup
+OutputBaseFilename=AtomLite_v{#AppVersion}_Setup
 SetupIconFile=assets\app.ico
 UninstallDisplayIcon={app}\AtomLite.exe
 WizardStyle=modern

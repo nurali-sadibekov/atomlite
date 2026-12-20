@@ -8,8 +8,6 @@ import sys
 from pathlib import Path
 
 
-# In a PyInstaller one-folder build, immutable application resources live under
-# _internal while settings and generated data stay beside AtomLite.exe.
 if getattr(sys, "frozen", False):
     INSTALL_ROOT = Path(sys.executable).resolve().parent
     RESOURCE_ROOT = Path(sys._MEIPASS)
@@ -47,7 +45,6 @@ OXYGEN_SITES = (
     "0.000000   0.500000   0.000000",
     "0.000000   0.000000   0.500000",
 )
-# Ordered from most to least scientifically appropriate for E-V curves.
 FIT_TEMPLATES = {
     "Third-Order Birch-Murnaghan EOS": ASSETS_DIR / "templates" / "birch-murnaghan-template.txt",
     "Murnaghan EOS": ASSETS_DIR / "templates" / "murnaghan-template.txt",

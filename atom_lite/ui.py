@@ -47,7 +47,6 @@ def _register_windows_font(font_path):
         add_font.restype = ctypes.c_int
         add_font(os.path.abspath(font_path), 0x10, None)
     except Exception:
-        # Font registration is optional; leave startup working if Windows rejects it.
         pass
 
 def _load_app_fonts():
@@ -336,8 +335,6 @@ class GulpChatApp:
         if not self.structure_atoms:
             return
 
-        # Build a periodic 3x3x3 neighborhood, then retain complete octahedra
-        # around the central region (14 centers, 43 O sites, 84 bonds for MgO).
         atoms = []
         for tx in range(3):
             for ty in range(3):
@@ -365,7 +362,6 @@ class GulpChatApp:
                 for oxygen in neighbors:
                     visible[oxygen] = oxygen
 
-        # Standard isometric projection, centered and fitted around the cluster.
         iso = ((0.7071, -0.4082), (-0.7071, -0.4082), (0.0, 0.8165))
         yaw, pitch = self.structure_rotation
         view_center = 1.5
@@ -442,7 +438,6 @@ class GulpChatApp:
                                fill="#000000", font=(REGULAR_FONT, 13))
             legend_x += 76
 
-        # Orientation triad follows the current rotation.
         axis_origin = (width - 42, height - 34)
         axis_length = 24
         for axis, coords, color in (("X", (2.0, 1.5, 1.5), "#dc2626"),
@@ -637,7 +632,7 @@ class GulpChatApp:
     @staticmethod
     def bulk_modulus_gpa(model, fitted, points):
         """Return bulk modulus in GPa when the fitted model has a stable minimum."""
-        conversion = 160.21766208  # eV/Angstrom^3 to GPa
+        conversion = 160.21766208
         if model in ("Murnaghan EOS", "Third-Order Birch-Murnaghan EOS"):
             return fitted["B0"] * conversion if fitted["B0"] > 0 else None
         if model == "Quadratic" and fitted["a2"] > 0:
@@ -649,7 +644,6 @@ class GulpChatApp:
             if not volumes:
                 return None
             minimum_volume, maximum_volume = min(volumes), max(volumes)
-            # Stationary volumes solve dE/dV = 3 A V^2 + 2 B V + C = 0.
             qa, qb, qc = 3 * a, 2 * b, c
             tolerance = 1e-12 * max(abs(qa), abs(qb), abs(qc), 1.0)
             if abs(qa) <= tolerance:
@@ -828,7 +822,6 @@ def main():
             root.iconphoto(True, icon)
             root._app_icon = icon
     except (OSError, tk.TclError):
-        # Window decoration support varies by Tk platform; branding is optional.
         pass
     GulpChatApp(root)
     root.mainloop()

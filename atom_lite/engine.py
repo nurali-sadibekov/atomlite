@@ -184,7 +184,6 @@ def polynomial_fit(points, degree):
                                for col in range(size + 1)]
     normalized_coefficients = [matrix[row][-1] for row in range(size)]
 
-    # Convert from powers of t=(V-center)/scale to powers of V.
     ascending_coefficients = [0.0] * size
     import math
     for power, coefficient in enumerate(normalized_coefficients):
@@ -310,7 +309,6 @@ def data_initial_guesses(points):
     if a > 0:
         v0 = max(min(-b / (2 * a), max(x for x, _ in points)), min(x for x, _ in points))
         e0 = a * v0 * v0 + b * v0 + c
-        # E and V are cell quantities; V0*d2E/dV2 is B in eV/A^3.
         b0 = max(v0 * (2 * a), 1e-8)
     else:
         v0, e0 = min(points, key=lambda point: point[1])
@@ -374,7 +372,6 @@ def get_template_initial_values(template_path, data_path, model):
         else:
             values = dict(zip(names, fitted.values()))
 
-    # Resolve INITIAL_* placeholders in memory; keep the reusable source template intact.
     with open(template_path, "r", encoding="utf-8") as template:
         commands = template.read()
     for name, value in values.items():
@@ -383,9 +380,6 @@ def get_template_initial_values(template_path, data_path, model):
 
 def make_gin(element, gin_path):
     """Create a rock salt MO input file if one does not already exist."""
-    # Keep the directive space-free: GULP splits unquoted library filenames.
-    # Stage the bundled library under the app's working directory so this works
-    # even when the installation path (or username) contains spaces.
     gulp_library = APP_ROOT / "assets" / "bush.lib"
     if LIBRARY_PATH.resolve() != gulp_library.resolve():
         gulp_library.parent.mkdir(parents=True, exist_ok=True)

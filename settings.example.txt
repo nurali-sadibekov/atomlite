@@ -1,2 +1,0 @@
-# Copy this file to settings.txt and set the GULP executable for this computer.
-GULP_PATH=CHANGE_ME
